@@ -1,9 +1,10 @@
 from flask import Flask, render_template, url_for, redirect, request, session
 import psycopg
+import os
 
-# Update to match your local Postgres configuration
-dbname = "GymManagementSystem"
-user = "stockmounteer"
+# Set DB_NAME and DB_USER to match your local postgres
+dbname = os.environ.get("DB_NAME", "GymManagementSystem")
+user = os.environ.get("DB_USER", "stockmounteer")
 
 app = Flask(__name__)
 app.secret_key = "cse412projectphase3group11fall2026"
