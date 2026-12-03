@@ -24,18 +24,28 @@ def home_post():
 
         with conn.cursor() as cur:
 
+            # Check if the user entered credentials match a member account.
+            # If so, redirect to the classes page (the only page available for members)
             cur.execute(f"SELECT email FROM member WHERE email = '{email}' AND password = '{password}'")
-
-            # The fetchone() method returns a Tuple if the executed query returns atleast one row,
-            # and returns None otherwise. If the method returns None, that means no row was found
-            # that matches email and password. In this instance, we just refresh the page and make
-            # the user attempt to log in again (if time permits, proper error handling should be
-            # implemented here)
             if cur.fetchone() != None:
-                # Redirect to the /classes for members
                 return redirect(url_for('classes'))
-            else:
-                return redirect(url_for('home_get'))
+
+            # Check if the user entered credentials match a trainer account.
+            # If so, redirect to the trainer dashboard (the only page available for trainers)
+            cur.execute(f"SELECT email FROM trainer WHERE email = '{email}' AND password = '{password}'")
+            if cur.fetchone() != None:
+                return redirect(url_for('trainer'))
+
+            # Check if the user entered credentials match a staff account.
+            # If so, redirect to the staff dashboard (the only page accessible for staff)
+            cur.execute(f"SELECT email FROM staff WHERE email = '{email}' AND password = '{password}'")
+            if cur.fetchone() != None:
+                return redirect(url_for('staff'))
+
+        # If no matches are found, that must mean credentials are incorrect.
+        # This just redirects to the home page, basically a refresh. If time
+        # permits, we can add proper error handling and messages here.
+        return redirect(url_for('home_get'))
 
 @app.route("/classes")
 def classes():
@@ -52,3 +62,11 @@ def classes():
             classes = cur.fetchall()
 
     return render_template("classes.html", classes=classes)
+
+@app.route("/trainer")
+def trainer():
+    return render_template("trainer.html")
+
+@app.route("/staff")
+def staff():
+    return render_template("staff.html")
