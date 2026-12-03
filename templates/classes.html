@@ -9,6 +9,8 @@
     <body>
         <h1>Fitness Classes</h1>
 
+        <h3>Logged In As: {{ session.get('email') }}</h3>
+
         {% if classes %}
             <table>
                 <tr>

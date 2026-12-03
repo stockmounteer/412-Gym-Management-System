@@ -1,4 +1,4 @@
-from flask import Flask, render_template, url_for, redirect, request
+from flask import Flask, render_template, url_for, redirect, request, session
 import psycopg
 
 # Update to match your local Postgres configuration
@@ -6,6 +6,7 @@ dbname = "GymManagementSystem"
 user = "stockmounteer"
 
 app = Flask(__name__)
+app.secret_key = "cse412projectphase3group11fall2026"
 
 # The default home route that just renders the login form
 @app.get("/")
@@ -26,8 +27,13 @@ def home_post():
 
             # Check if the user entered credentials match a member account.
             # If so, redirect to the classes page (the only page available for members)
-            cur.execute(f"SELECT email FROM member WHERE email = '{email}' AND password = '{password}'")
-            if cur.fetchone() != None:
+            cur.execute(f"SELECT email, name FROM member WHERE email = '{email}' AND password = '{password}'")
+            row = cur.fetchone()
+            if row != None:
+                # Add users email to the current session (primary key). This helps with SQL
+                # queries and logged in user actions such as registering for a class.
+                session['email'] = email
+
                 return redirect(url_for('classes'))
 
             # Check if the user entered credentials match a trainer account.
