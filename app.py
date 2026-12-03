@@ -1,9 +1,10 @@
 from flask import Flask, render_template, url_for, redirect, request, session
 import psycopg
+import os
 
-# Update to match your local Postgres configuration
-dbname = "GymManagementSystem"
-user = "stockmounteer"
+# Set DB_NAME and DB_USER in a .env file to match your local postgres
+dbname = os.environ.get("DB_NAME")
+user = os.environ.get("DB_USER")
 
 app = Flask(__name__)
 app.secret_key = "cse412projectphase3group11fall2026"
@@ -69,10 +70,14 @@ def classes():
 
     return render_template("classes.html", classes=classes)
 
+# Still need to implement trainer functionality. Trainers will be able to see the classes
+# they've been assigned to teach, and the members who have signed up for that class.
 @app.route("/trainer")
 def trainer():
     return render_template("trainer.html")
 
+# Still need to implement staff functionality. Staff can create new accounts (both trainers
+# and members), schedule new classes, and assign an instructor to the new classes.
 @app.route("/staff")
 def staff():
     return render_template("staff.html")
