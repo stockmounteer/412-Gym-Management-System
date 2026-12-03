@@ -1,11 +1,160 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Staff Dashboard</title>
-</head>
-<body>
-    <h1>Staff Dashboard</h1>
-</body>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Staff Dashboard</title>
+        <link rel="stylesheet" href="../static/staff-styles.css">
+    </head>
+    <body>
+        <h1>Staff Dashboard</h1>
+
+        {% for message in get_flashed_messages() %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+
+        <h2>Members</h2>
+
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Start Date</th>
+                <th>Plan / Status</th>
+                <th></th>
+            </tr>
+
+            {% for member in members %}
+                <tr>
+                    <td>{{ member[1] }}</td>
+                    <td>{{ member[0] }}</td>
+                    <td>{{ member[2] }}</td>
+                    <td>{{ member[4] }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('update_member') }}">
+                            <input type="hidden" name="email" value="{{ member[0] }}">
+                            <select name="plan_name">
+                                {% for plan in plans %}
+                                    <option value="{{ plan[0] }}" {% if plan[0] == member[3] %}selected{% endif %}>{{ plan[0] }}</option>
+                                {% endfor %}
+                            </select>
+                            <select name="membership_status">
+                                <option value="Active" {% if member[5] == 'Active' %}selected{% endif %}>Active</option>
+                                <option value="Cancelled" {% if member[5] == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                            </select>
+                            <button type="submit">Save</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('delete_member') }}" onsubmit="return confirm('Delete this member?')">
+                            <input type="hidden" name="email" value="{{ member[0] }}">
+                            <button type="submit" class="delete-button">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </table>
+
+        <form method="POST" action="{{ url_for('add_member') }}" class="add-form">
+            <h3>Add Member</h3>
+            <input type="text" name="name" placeholder="Name" required>
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <input type="text" name="phone" placeholder="Phone">
+            <label>Date of birth <input type="date" name="date_of_birth" required></label>
+            <select name="plan_name">
+                {% for plan in plans %}
+                    <option value="{{ plan[0] }}">{{ plan[0] }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Add Member</button>
+        </form>
+
+        <h2>Trainers</h2>
+
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Specialty</th>
+                <th>Hire Date</th>
+            </tr>
+
+            {% for trainer in trainers %}
+                <tr>
+                    <td>{{ trainer[1] }}</td>
+                    <td>{{ trainer[0] }}</td>
+                    <td>{{ trainer[2] }}</td>
+                    <td>{{ trainer[3] }}</td>
+                    <td>{{ trainer[4] }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+
+        <form method="POST" action="{{ url_for('add_trainer') }}" class="add-form">
+            <h3>Add Trainer</h3>
+            <input type="text" name="name" placeholder="Name" required>
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <input type="text" name="phone" placeholder="Phone">
+            <input type="text" name="specialty" placeholder="Specialty">
+            <button type="submit">Add Trainer</button>
+        </form>
+
+        <h2>Classes</h2>
+
+        <table>
+            <tr>
+                <th>Class Name</th>
+                <th>Start Time</th>
+                <th>Duration (minutes)</th>
+                <th>Signed Up</th>
+                <th>Instructor</th>
+                <th></th>
+            </tr>
+
+            {% for class in classes %}
+                <tr>
+                    <td>{{ class[1] }}</td>
+                    <td>{{ class[2] }}</td>
+                    <td>{{ class[3] }}</td>
+                    <td>{{ class[7] }} / {{ class[4] }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('update_class') }}">
+                            <input type="hidden" name="class_id" value="{{ class[0] }}">
+                            <select name="trainer_email">
+                                {% for trainer in trainers %}
+                                    <option value="{{ trainer[0] }}" {% if trainer[0] == class[6] %}selected{% endif %}>{{ trainer[1] }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit">Save</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('delete_class') }}" onsubmit="return confirm('Delete this class?')">
+                            <input type="hidden" name="class_id" value="{{ class[0] }}">
+                            <button type="submit" class="delete-button">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </table>
+
+        <form method="POST" action="{{ url_for('add_class') }}" class="add-form">
+            <h3>Schedule Class</h3>
+            <input type="text" name="name" placeholder="Class name" required>
+            <input type="text" name="description" placeholder="Description">
+            <input type="datetime-local" name="start_time" required>
+            <input type="number" name="duration_minutes" placeholder="Minutes" min="1" required>
+            <input type="number" name="capacity" placeholder="Capacity" min="1" required>
+            <select name="trainer_email">
+                {% for trainer in trainers %}
+                    <option value="{{ trainer[0] }}">{{ trainer[1] }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Schedule Class</button>
+        </form>
+    </body>
 </html>
