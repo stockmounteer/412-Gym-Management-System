@@ -1,0 +1,56 @@
+table {
+    border-collapse: collapse;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+td {
+    border: 1px solid black;
+    padding: 8px;
+}
+
+th {
+    border: 1px solid black;
+    padding: 8px;
+}
+
+h1 {
+    text-align: center;
+}
+
+h2 {
+    text-align: center;
+    margin-top: 40px;
+}
+
+input, select {
+    font-size: 14px;
+    padding: 6px;
+    margin: 4px;
+}
+
+button {
+    padding: 6px;
+    margin: 4px;
+}
+
+button:hover {
+    cursor: pointer;
+}
+
+.delete-button {
+    color: white;
+    background-color: red;
+    border: 1px solid red;
+    border-radius: 4px;
+}
+
+.add-form {
+    text-align: center;
+    margin: 16px;
+}
+
+.message {
+    text-align: center;
+    color: green;
+}
