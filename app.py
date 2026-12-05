@@ -54,14 +54,14 @@ def home_post():
         # permits, we can add proper error handling and messages here.
         return redirect(url_for('home_get'))
 
-@app.route("/classes")
+@app.get("/classes")
 def classes():
     with psycopg.connect(f"dbname={dbname} user={user}") as conn:
 
         with conn.cursor() as cur:
 
             cur.execute("""
-            SELECT fitness_class.name, description, start_time, duration_minutes, capacity, trainer.name
+            SELECT class_id, fitness_class.name, description, start_time, duration_minutes, capacity, trainer.name
             FROM fitness_class
             JOIN trainer ON fitness_class.trainer_email = trainer.email
             """)
@@ -69,6 +69,35 @@ def classes():
             classes = cur.fetchall()
 
     return render_template("classes.html", classes=classes)
+
+# WIP:
+# - Indication of successful registration
+# - Proper error handling when attempting to register for a class already registerd (integrity constraint)
+# - Status field
+@app.post("/classes/register")
+def classes_register():
+    with psycopg.connect(f"dbname={dbname} user={user}") as conn:
+
+        with conn.cursor() as cur:
+
+            cur.execute("INSERT INTO registration VALUES (%s, %s, %s, CURRENT_DATE)", (session['email'], request.form['class_id'], "Registered"))
+
+            cur.execute("""
+            SELECT class_id, fitness_class.name, description, start_time, duration_minutes, capacity, trainer.name
+            FROM fitness_class
+            JOIN trainer ON fitness_class.trainer_email = trainer.email
+            """)
+
+            classes = cur.fetchall()
+
+        conn.commit()
+
+    return render_template("classes.html", classes=classes)
+
+@app.post("/classes/cancel")
+def classes_cancel():
+    # Cancel implementation
+    print("")
 
 # Still need to implement trainer functionality. Trainers will be able to see the classes
 # they've been assigned to teach, and the members who have signed up for that class.
