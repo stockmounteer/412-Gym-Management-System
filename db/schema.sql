@@ -1,12 +1,3 @@
--- Phase 2 tables. Rerun to reset
-
-DROP TABLE IF EXISTS registration  CASCADE;
-DROP TABLE IF EXISTS fitness_class CASCADE;
-DROP TABLE IF EXISTS member        CASCADE;
-DROP TABLE IF EXISTS trainer       CASCADE;
-DROP TABLE IF EXISTS plan          CASCADE;
-DROP TABLE IF EXISTS staff         CASCADE;
-
 CREATE TABLE staff (
     email TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -29,7 +20,7 @@ CREATE TABLE member (
     date_of_birth DATE NOT NULL,
     plan_name TEXT NOT NULL REFERENCES plan (name),
     membership_start_date DATE NOT NULL,
-    membership_status TEXT NOT NULL CHECK (membership_status IN ('Active', 'Cancelled'))
+    membership_status TEXT NOT NULL CHECK (membership_status IN ('Active', 'Canceled'))
 );
 
 CREATE TABLE trainer (
@@ -54,8 +45,7 @@ CREATE TABLE fitness_class (
 CREATE TABLE registration (
     member_email TEXT REFERENCES member (email) ON DELETE CASCADE,
     class_id INT REFERENCES fitness_class (class_id) ON DELETE CASCADE,
-    status TEXT NOT NULL CHECK (status IN ('Registered', 'Cancelled')),
+    status TEXT NOT NULL CHECK (status IN ('Registered', 'Canceled')),
     registration_date DATE NOT NULL,
     PRIMARY KEY (member_email, class_id)
 );
-
