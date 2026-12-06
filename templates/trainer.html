@@ -1,11 +1,64 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trainer Dashboard</title>
-</head>
-<body>
-    <h1>Trainer Dashboard</h1>
-</body>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Trainer Dashboard</title>
+        <link rel="stylesheet" href="../static/trainer-styles.css">
+    </head>
+    <body>
+        <h1>Trainer Dashboard</h1>
+
+        <h3>Logged In As: {{ session.get('email') }}</h3>
+
+        <h2>My Classes</h2>
+
+        {% if classes %}
+            <table>
+                <tr>
+                    <th>Class Name</th>
+                    <th>Start Time</th>
+                    <th>Duration (minutes)</th>
+                    <th>Signed Up</th>
+                </tr>
+
+                {% for class in classes %}
+                    <tr>
+                        <td>{{ class[0] }}</td>
+                        <td>{{ class[1] }}</td>
+                        <td>{{ class[2] }}</td>
+                        <td>{{ class[4] }} / {{ class[3] }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p>You are not teaching any classes!</p>
+        {% endif %}
+
+        <h2>Signed Up Members</h2>
+
+        {% if registrations %}
+            <table>
+                <tr>
+                    <th>Class Name</th>
+                    <th>Member Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Registration Date</th>
+                </tr>
+
+                {% for registration in registrations %}
+                    <tr>
+                        <td>{{ registration[0] }}</td>
+                        <td>{{ registration[1] }}</td>
+                        <td>{{ registration[2] }}</td>
+                        <td>{{ registration[3] }}</td>
+                        <td>{{ registration[4] }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p>No members have signed up for your classes!</p>
+        {% endif %}
+    </body>
 </html>
