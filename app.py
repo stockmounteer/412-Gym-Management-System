@@ -116,8 +116,31 @@ def classes_register():
 
 @app.post("/classes/cancel")
 def classes_cancel():
-    # Cancel implementation
-    print("")
+    with psycopg.connect(f"dbname={dbname} user={user}") as conn:
+
+        with conn.cursor() as cur:
+
+            cur.execute(f"UPDATE registration SET status = 'Canceled' WHERE class_id = {request.form['class_id']} AND member_email = '{session['email']}'")
+                
+
+            cur.execute("""
+            SELECT class_id, fitness_class.name, description, start_time, duration_minutes, capacity, trainer.name
+            FROM fitness_class
+            JOIN trainer ON fitness_class.trainer_email = trainer.email
+            """)
+
+            classes = cur.fetchall()
+
+            cur.execute(f"SELECT class_id, status FROM registration WHERE member_email = '{session['email']}'")
+
+            registration = cur.fetchall()
+
+            reg_status = {}
+
+            for reg in registration:
+                reg_status[reg[0]] = reg[1]
+
+    return render_template("classes.html", classes=classes, reg_status=reg_status)
 
 # Still need to implement trainer functionality. Trainers will be able to see the classes
 # they've been assigned to teach, and the members who have signed up for that class.

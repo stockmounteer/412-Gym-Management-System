@@ -13,7 +13,7 @@ INSERT INTO member
 VALUES ('smountee@asu.edu', 'Stockton Mounteer', 'Password1', '480-123-4567', '2000-01-01', 'Basic', '2026-11-01', 'Active'),
        ('araman31@asu.edu', 'Atul Raman', 'Password2', '123-456-7890', '2001-02-02', 'Premium', '2026-11-03', 'Active'),
        ('kmmcdo13@asu.edu', 'Kaleb Mcdonald', 'Password3', '601-123-4567', '2002-03-03', 'Premium', '2026-10-15', 'Active'),
-       ('gjgino@asu.edu', 'George Gino', 'Password4', '408-123-4567', '2003-04-04', 'Basic', '2026-10-01', 'Cancelled');
+       ('gjgino@asu.edu', 'George Gino', 'Password4', '408-123-4567', '2003-04-04', 'Basic', '2026-10-01', 'Canceled');
 
 INSERT INTO fitness_class 
 VALUES (1, 'Introduction to Weightlifting', 'This class is a beginners guide to weightlifting', '2026-11-01 07:30:00', 60, 15, 'alec_goldschmidt@email.com'),
@@ -24,6 +24,6 @@ VALUES (1, 'Introduction to Weightlifting', 'This class is a beginners guide to 
 INSERT INTO registration 
 VALUES ('smountee@asu.edu', 3, 'Registered', '2026-11-03'),
        ('araman31@asu.edu', 3, 'Registered', '2026-11-02'),
-       ('smountee@asu.edu', 4, 'Cancelled', '2026-11-04'),
+       ('smountee@asu.edu', 4, 'Canceled', '2026-11-04'),
        ('kmmcdo13@asu.edu', 1, 'Registered', '2026-10-31'),
        ('gjgino@asu.edu', 1, 'Registered', '2026-10-29');
