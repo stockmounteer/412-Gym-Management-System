@@ -1,3 +1,12 @@
+-- Rerun to reset: drops all tables, then recreates them
+
+DROP TABLE IF EXISTS registration  CASCADE;
+DROP TABLE IF EXISTS fitness_class CASCADE;
+DROP TABLE IF EXISTS member        CASCADE;
+DROP TABLE IF EXISTS trainer       CASCADE;
+DROP TABLE IF EXISTS plan          CASCADE;
+DROP TABLE IF EXISTS staff         CASCADE;
+
 CREATE TABLE staff (
     email TEXT PRIMARY KEY,
     name TEXT NOT NULL,
