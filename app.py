@@ -41,6 +41,8 @@ def home_post():
             # If so, redirect to the trainer dashboard (the only page available for trainers)
             cur.execute(f"SELECT email FROM trainer WHERE email = '{email}' AND password = '{password}'")
             if cur.fetchone() != None:
+                session['email'] = email
+
                 return redirect(url_for('trainer'))
 
             # Check if the user entered credentials match a staff account.
@@ -70,11 +72,38 @@ def classes():
 
     return render_template("classes.html", classes=classes)
 
-# Still need to implement trainer functionality. Trainers will be able to see the classes
-# they've been assigned to teach, and the members who have signed up for that class.
 @app.route("/trainer")
 def trainer():
-    return render_template("trainer.html")
+    trainer_email = session.get('email')
+
+    with psycopg.connect(f"dbname={dbname} user={user}") as conn:
+
+        with conn.cursor() as cur:
+
+            cur.execute("""
+            SELECT fitness_class.name, start_time, duration_minutes, capacity,
+                   COUNT(registration.member_email)
+            FROM fitness_class
+            LEFT JOIN registration ON registration.class_id = fitness_class.class_id
+                                  AND registration.status = 'Registered'
+            WHERE trainer_email = %s
+            GROUP BY fitness_class.class_id
+            ORDER BY start_time
+            """, (trainer_email,))
+            classes = cur.fetchall()
+
+            cur.execute("""
+            SELECT fitness_class.name, member.name, member.email, member.phone,
+                   registration.registration_date
+            FROM registration
+            JOIN fitness_class ON registration.class_id = fitness_class.class_id
+            JOIN member ON registration.member_email = member.email
+            WHERE fitness_class.trainer_email = %s AND registration.status = 'Registered'
+            ORDER BY fitness_class.start_time, member.name
+            """, (trainer_email,))
+            registrations = cur.fetchall()
+
+    return render_template("trainer.html", classes=classes, registrations=registrations)
 
 # Staff dashboard that shows all members trainers and classes
 @app.route("/staff")
