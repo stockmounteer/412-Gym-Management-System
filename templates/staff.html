@@ -7,6 +7,8 @@
         <link rel="stylesheet" href="../static/staff-styles.css">
     </head>
     <body>
+        <a href = "{{ url_for('home_get') }}">Log Out</a>
+
         <h1>Staff Dashboard</h1>
 
         {% for message in get_flashed_messages() %}
