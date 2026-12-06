@@ -12,6 +12,7 @@ app.secret_key = "cse412projectphase3group11fall2026"
 # The default home route that just renders the login form
 @app.get("/")
 def home_get():
+    session.clear()
     return render_template("index.html")
 
 # The POST request on the default route that logs the user in. A

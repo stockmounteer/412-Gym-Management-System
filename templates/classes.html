@@ -7,6 +7,8 @@
         <link rel="stylesheet" href="../static/classes-styles.css">
     </head>
     <body>
+        <a href = "{{ url_for('home_get') }}">Log Out</a>
+
         <h1>Fitness Classes</h1>
         <p>Logged In As: {{ session.get('email') }}</p>
 
