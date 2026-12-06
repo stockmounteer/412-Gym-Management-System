@@ -171,7 +171,7 @@ def staff():
             SELECT fitness_class.class_id, fitness_class.name, start_time, duration_minutes, capacity, trainer.name, trainer.email, COUNT(registration.member_email)
             FROM fitness_class
             JOIN trainer ON fitness_class.trainer_email = trainer.email
-            LEFT JOIN registration ON registration.class_id = fitness_class.class_id ßAND registration.status = 'Registered'
+            LEFT JOIN registration ON registration.class_id = fitness_class.class_id AND registration.status = 'Registered'
             GROUP BY fitness_class.class_id, trainer.name, trainer.email
             ORDER BY start_time
             """)
