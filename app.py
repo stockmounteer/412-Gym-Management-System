@@ -68,19 +68,32 @@ def classes():
 
             classes = cur.fetchall()
 
-    return render_template("classes.html", classes=classes)
+            cur.execute(f"SELECT class_id, status FROM registration WHERE member_email = '{session['email']}'")
 
-# WIP:
-# - Indication of successful registration
-# - Proper error handling when attempting to register for a class already registerd (integrity constraint)
-# - Status field
+            registration = cur.fetchall()
+
+            reg_status = {}
+
+            for reg in registration:
+                reg_status[reg[0]] = reg[1]
+
+    return render_template("classes.html", classes=classes, reg_status=reg_status)
+
 @app.post("/classes/register")
 def classes_register():
     with psycopg.connect(f"dbname={dbname} user={user}") as conn:
 
         with conn.cursor() as cur:
 
-            cur.execute("INSERT INTO registration VALUES (%s, %s, %s, CURRENT_DATE)", (session['email'], request.form['class_id'], "Registered"))
+            # Check that a registration row doesn't already exist
+            cur.execute(f"SELECT * FROM registration WHERE member_email = '{session['email']}' AND class_id = {request.form['class_id']}")
+            row = cur.fetchone()
+
+            if row == None:
+                cur.execute("INSERT INTO registration VALUES (%s, %s, %s, CURRENT_DATE)", (session['email'], request.form['class_id'], "Registered"))
+            else:
+                cur.execute(f"UPDATE registration SET status = 'Registered' WHERE class_id = {request.form['class_id']} AND member_email = '{session['email']}'")
+                
 
             cur.execute("""
             SELECT class_id, fitness_class.name, description, start_time, duration_minutes, capacity, trainer.name
@@ -90,9 +103,16 @@ def classes_register():
 
             classes = cur.fetchall()
 
-        conn.commit()
+            cur.execute(f"SELECT class_id, status FROM registration WHERE member_email = '{session['email']}'")
 
-    return render_template("classes.html", classes=classes)
+            registration = cur.fetchall()
+
+            reg_status = {}
+
+            for reg in registration:
+                reg_status[reg[0]] = reg[1]
+
+    return render_template("classes.html", classes=classes, reg_status=reg_status)
 
 @app.post("/classes/cancel")
 def classes_cancel():
@@ -117,6 +137,7 @@ def staff():
             FROM member
             ORDER BY name
             """)
+
             members = cur.fetchall()
 
             cur.execute("SELECT email, name, phone, specialty, hire_date FROM trainer ORDER BY name")
@@ -124,15 +145,14 @@ def staff():
 
             # Count only active registrations for each class
             cur.execute("""
-            SELECT fitness_class.class_id, fitness_class.name, start_time, duration_minutes, capacity,
-                   trainer.name, trainer.email, COUNT(registration.member_email)
+            SELECT fitness_class.class_id, fitness_class.name, start_time, duration_minutes, capacity, trainer.name, trainer.email, COUNT(registration.member_email)
             FROM fitness_class
             JOIN trainer ON fitness_class.trainer_email = trainer.email
-            LEFT JOIN registration ON registration.class_id = fitness_class.class_id
-                                  AND registration.status = 'Registered'
+            LEFT JOIN registration ON registration.class_id = fitness_class.class_id ßAND registration.status = 'Registered'
             GROUP BY fitness_class.class_id, trainer.name, trainer.email
             ORDER BY start_time
             """)
+
             classes = cur.fetchall()
 
             cur.execute("SELECT name FROM plan ORDER BY fee")
@@ -145,12 +165,14 @@ def staff():
 def add_member():
     try:
         with psycopg.connect(f"dbname={dbname} user={user}") as conn:
+
             with conn.cursor() as cur:
+
                 cur.execute("""
-                INSERT INTO member (email, name, password, phone, date_of_birth, plan_name, membership_start_date, membership_status)
+                INSERT INTO member
                 VALUES (%s, %s, %s, %s, %s, %s, CURRENT_DATE, 'Active')
-                """, (request.form['email'], request.form['name'], request.form['password'],
-                      request.form['phone'], request.form['date_of_birth'], request.form['plan_name']))
+                """, (request.form['email'], request.form['name'], request.form['password'], request.form['phone'], request.form['date_of_birth'], request.form['plan_name']))
+        
         flash("Member added")
     except psycopg.IntegrityError:
         flash("A member with that email already exists")
@@ -161,9 +183,12 @@ def add_member():
 @app.post("/staff/members/update")
 def update_member():
     with psycopg.connect(f"dbname={dbname} user={user}") as conn:
+
         with conn.cursor() as cur:
+            
             cur.execute("""
-            UPDATE member SET plan_name = %s, membership_status = %s
+            UPDATE member 
+            SET plan_name = %s, membership_status = %s
             WHERE email = %s
             """, (request.form['plan_name'], request.form['membership_status'], request.form['email']))
 
@@ -187,10 +212,10 @@ def add_trainer():
         with psycopg.connect(f"dbname={dbname} user={user}") as conn:
             with conn.cursor() as cur:
                 cur.execute("""
-                INSERT INTO trainer (email, name, password, phone, specialty, hire_date)
+                INSERT INTO trainer
                 VALUES (%s, %s, %s, %s, %s, CURRENT_DATE)
-                """, (request.form['email'], request.form['name'], request.form['password'],
-                      request.form['phone'], request.form['specialty']))
+                """, (request.form['email'], request.form['name'], request.form['password'], request.form['phone'], request.form['specialty']))
+
         flash("Trainer added")
     except psycopg.IntegrityError:
         flash("A trainer with that email already exists")
@@ -207,12 +232,12 @@ def add_class():
             class_id = cur.fetchone()[0]
 
             cur.execute("""
-            INSERT INTO fitness_class (class_id, name, description, start_time, duration_minutes, capacity, trainer_email)
+            INSERT INTO fitness_class
             VALUES (%s, %s, %s, %s, %s, %s, %s)
-            """, (class_id, request.form['name'], request.form['description'], request.form['start_time'],
-                  request.form['duration_minutes'], request.form['capacity'], request.form['trainer_email']))
+            """, (class_id, request.form['name'], request.form['description'], request.form['start_time'], request.form['duration_minutes'], request.form['capacity'], request.form['trainer_email']))
 
     flash("Class scheduled")
+
     return redirect(url_for('staff'))
 
 # Assign a different instructor to a class
@@ -220,8 +245,7 @@ def add_class():
 def update_class():
     with psycopg.connect(f"dbname={dbname} user={user}") as conn:
         with conn.cursor() as cur:
-            cur.execute("UPDATE fitness_class SET trainer_email = %s WHERE class_id = %s",
-                        (request.form['trainer_email'], request.form['class_id']))
+            cur.execute("UPDATE fitness_class SET trainer_email = %s WHERE class_id = %s", (request.form['trainer_email'], request.form['class_id']))
 
     flash("Instructor updated")
     return redirect(url_for('staff'))
@@ -234,4 +258,5 @@ def delete_class():
             cur.execute("DELETE FROM fitness_class WHERE class_id = %s", (request.form['class_id'],))
 
     flash("Class deleted")
+
     return redirect(url_for('staff'))

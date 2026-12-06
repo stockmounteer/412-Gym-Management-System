@@ -30,12 +30,21 @@
                         <td>{{ class[4] }}</td>
                         <td>{{ class[5] }}</td>
                         <td>{{ class[6] }}</td>
-                        <td>
-                            <form method="POST" action="{{ url_for('classes_register')}}">
-                                <input name="class_id" type="text" value="{{ class[0] }}" hidden="True">
-                                <button type="submit">Register</button>
-                            </form>
-                        </td>
+                        {% if reg_status[class[0]] == 'Registered' %}
+                            <td>
+                                <form method="POST" action="{{ url_for('classes_cancel')}}">
+                                    <input name="class_id" type="text" value="{{ class[0] }}" hidden="True">
+                                    <button type="submit" class="cancel-registration-button">Cancel</button>
+                                </form>
+                            </td>
+                        {% else %}
+                            <td>
+                                <form method="POST" action="{{ url_for('classes_register')}}">
+                                    <input name="class_id" type="text" value="{{ class[0] }}" hidden="True">
+                                    <button type="submit" class="register-button">Register</button>
+                                </form>
+                            </td>
+                        {% endif %}
                     </tr>
                 {% endfor %}
             </table>

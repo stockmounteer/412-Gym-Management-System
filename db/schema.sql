@@ -1,12 +1,3 @@
--- Phase 2 tables. Rerun to reset
-
-DROP TABLE IF EXISTS registration  CASCADE;
-DROP TABLE IF EXISTS fitness_class CASCADE;
-DROP TABLE IF EXISTS member        CASCADE;
-DROP TABLE IF EXISTS trainer       CASCADE;
-DROP TABLE IF EXISTS plan          CASCADE;
-DROP TABLE IF EXISTS staff         CASCADE;
-
 CREATE TABLE staff (
     email TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -58,4 +49,3 @@ CREATE TABLE registration (
     registration_date DATE NOT NULL,
     PRIMARY KEY (member_email, class_id)
 );
-
